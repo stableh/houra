@@ -101,6 +101,7 @@ struct MiniPanelView: View {
         ZStack(alignment: .topTrailing) {
             if let animationKind = viewModel.finishedAnimationKind {
                 LottieAnimationView(kind: animationKind)
+                    .id(viewModel.finishedAnimationReplayID)
                     .padding(HouraSpacing.space4)
             }
 

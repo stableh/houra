@@ -35,12 +35,14 @@ final class houraTests: XCTestCase {
         let timer = FakeTimerEngine()
         let panel = FakeMiniPanelCoordinator()
         let sound = FakeSoundPlayer()
+        let notification = FakeSessionNotificationSender()
 
         let viewModel = SessionViewModel(
             timerEngine: timer,
             settingsStore: settingsStore,
             panelCoordinator: panel,
-            soundEffectPlayer: sound
+            soundEffectPlayer: sound,
+            notificationSender: notification
         )
         _ = Unmanaged.passRetained(viewModel)
 
@@ -83,12 +85,14 @@ final class houraTests: XCTestCase {
         let timer = FakeTimerEngine()
         let panel = FakeMiniPanelCoordinator()
         let sound = FakeSoundPlayer()
+        let notification = FakeSessionNotificationSender()
 
         let viewModel = SessionViewModel(
             timerEngine: timer,
             settingsStore: settingsStore,
             panelCoordinator: panel,
-            soundEffectPlayer: sound
+            soundEffectPlayer: sound,
+            notificationSender: notification
         )
         _ = Unmanaged.passRetained(viewModel)
 
@@ -102,6 +106,42 @@ final class houraTests: XCTestCase {
         XCTAssertEqual(viewModel.state, .finished)
         XCTAssertEqual(viewModel.todayCompletedSessionCount, 1)
         XCTAssertEqual(viewModel.completionMessage, "한 세션 완료했습니다.")
+        XCTAssertEqual(notification.completedNotificationCount, 1)
+        XCTAssertEqual(panel.showCount, 0)
+    }
+
+    @MainActor
+    func testSessionViewModelFinishDoesNotNotifyWhenMiniPanelVisible() {
+        let defaults = isolatedDefaults()
+        let settingsStore = SettingsStore(defaults: defaults)
+        settingsStore.autoShowMiniPanelOnStart = true
+
+        let timer = FakeTimerEngine()
+        let panel = FakeMiniPanelCoordinator()
+        let sound = FakeSoundPlayer()
+        let notification = FakeSessionNotificationSender()
+
+        let viewModel = SessionViewModel(
+            timerEngine: timer,
+            settingsStore: settingsStore,
+            panelCoordinator: panel,
+            soundEffectPlayer: sound,
+            notificationSender: notification
+        )
+        _ = Unmanaged.passRetained(viewModel)
+
+        viewModel.enterReady()
+        viewModel.selectedDurationMinutes = 25
+        viewModel.startSession()
+
+        XCTAssertTrue(panel.isVisible)
+
+        timer.emitTick(0)
+        timer.emitFinish()
+
+        XCTAssertEqual(viewModel.state, .finished)
+        XCTAssertEqual(notification.completedNotificationCount, 0)
+        XCTAssertTrue(panel.isVisible)
     }
 
     @MainActor
@@ -112,12 +152,14 @@ final class houraTests: XCTestCase {
         let timer = FakeTimerEngine()
         let panel = FakeMiniPanelCoordinator()
         let sound = FakeSoundPlayer()
+        let notification = FakeSessionNotificationSender()
 
         let viewModel = SessionViewModel(
             timerEngine: timer,
             settingsStore: settingsStore,
             panelCoordinator: panel,
-            soundEffectPlayer: sound
+            soundEffectPlayer: sound,
+            notificationSender: notification
         )
         _ = Unmanaged.passRetained(viewModel)
 
@@ -196,13 +238,16 @@ private final class FakeTimerEngine: TimerEngineProtocol {
 private final class FakeMiniPanelCoordinator: MiniPanelCoordinating {
     var showCount = 0
     var hideCount = 0
+    var isVisible = false
 
     func show(viewModel: SessionViewModel, shape: MiniPanelShape) {
         showCount += 1
+        isVisible = true
     }
 
     func hide() {
         hideCount += 1
+        isVisible = false
     }
 }
 
@@ -217,5 +262,18 @@ private final class FakeSoundPlayer: SoundEffectPlaying {
 
     func playEnd() {
         didPlayEnd = true
+    }
+}
+
+@MainActor
+private final class FakeSessionNotificationSender: SessionNotificationSending {
+    var completedNotificationCount = 0
+    var lastGoal: String?
+
+    func requestAuthorizationIfNeeded() {}
+
+    func notifySessionCompleted(goal: String) {
+        completedNotificationCount += 1
+        lastGoal = goal
     }
 }

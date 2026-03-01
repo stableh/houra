@@ -24,6 +24,7 @@ final class SessionViewModel: ObservableObject {
 
     @Published private(set) var completionMessage: String?
     @Published private(set) var finishedAnimationKind: FinishedAnimationKind?
+    @Published private(set) var finishedAnimationReplayID: UUID
     @Published private(set) var todayTotalSeconds: TimeInterval
     @Published private(set) var todayCompletedSessionCount: Int
 
@@ -32,6 +33,7 @@ final class SessionViewModel: ObservableObject {
     private let settingsStore: SettingsStore
     private let panelCoordinator: MiniPanelCoordinating
     private let soundEffectPlayer: SoundEffectPlaying
+    private let notificationSender: SessionNotificationSending
     private var cancellables = Set<AnyCancellable>()
     private var isMiniPanelVisible = false
 
@@ -41,12 +43,14 @@ final class SessionViewModel: ObservableObject {
         timerEngine: TimerEngineProtocol,
         settingsStore: SettingsStore,
         panelCoordinator: MiniPanelCoordinating,
-        soundEffectPlayer: SoundEffectPlaying
+        soundEffectPlayer: SoundEffectPlaying,
+        notificationSender: SessionNotificationSending
     ) {
         self.timerEngine = timerEngine
         self.settingsStore = settingsStore
         self.panelCoordinator = panelCoordinator
         self.soundEffectPlayer = soundEffectPlayer
+        self.notificationSender = notificationSender
 
         state = .idle
         sessionMode = .timer
@@ -56,6 +60,7 @@ final class SessionViewModel: ObservableObject {
         activeGoal = ""
         completionMessage = nil
         finishedAnimationKind = nil
+        finishedAnimationReplayID = UUID()
         todayTotalSeconds = 0
         todayCompletedSessionCount = 0
 
@@ -77,7 +82,7 @@ final class SessionViewModel: ObservableObject {
 
         Publishers.CombineLatest(settingsStore.$miniPanelShape, settingsStore.$timerDisplayStyle)
             .sink { [weak self] shape, displayStyle in
-                guard let self, self.isMiniPanelVisible else { return }
+                guard let self, self.panelCoordinator.isVisible else { return }
                 self.panelCoordinator.show(
                     viewModel: self,
                     shape: self.effectivePanelShape(for: shape, displayStyle: displayStyle)
@@ -287,6 +292,7 @@ final class SessionViewModel: ObservableObject {
     }
 
     private func finishSession(completed: Bool) {
+        let wasMiniPanelVisible = panelCoordinator.isVisible || isMiniPanelVisible
         timerEngine.stop()
         accumulateElapsed()
 
@@ -294,6 +300,7 @@ final class SessionViewModel: ObservableObject {
             todayCompletedSessionCount += 1
             completionMessage = "한 세션 완료했습니다."
             finishedAnimationKind = .success
+            finishedAnimationReplayID = UUID()
         } else {
             completionMessage = "세션을 종료했습니다."
             finishedAnimationKind = nil
@@ -303,8 +310,16 @@ final class SessionViewModel: ObservableObject {
             soundEffectPlayer.playEnd()
         }
 
-        panelCoordinator.show(viewModel: self, shape: panelShapeForCurrentState)
-        isMiniPanelVisible = true
+        if completed && !wasMiniPanelVisible {
+            notificationSender.notifySessionCompleted(goal: activeGoal)
+        }
+
+        if wasMiniPanelVisible {
+            panelCoordinator.show(viewModel: self, shape: panelShapeForCurrentState)
+            isMiniPanelVisible = true
+        } else {
+            isMiniPanelVisible = false
+        }
     }
 
     private func accumulateElapsed() {

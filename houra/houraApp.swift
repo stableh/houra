@@ -12,12 +12,14 @@ struct houraApp: App {
         let timerEngine = TimerEngine()
         let panelCoordinator = MiniPanelCoordinator()
         let soundEffectPlayer = SoundEffectPlayer()
+        let notificationSender = SessionNotificationSender()
 
         let sessionViewModel = SessionViewModel(
             timerEngine: timerEngine,
             settingsStore: settingsStore,
             panelCoordinator: panelCoordinator,
-            soundEffectPlayer: soundEffectPlayer
+            soundEffectPlayer: soundEffectPlayer,
+            notificationSender: notificationSender
         )
 
         _settingsStore = StateObject(wrappedValue: settingsStore)

@@ -3,6 +3,7 @@ import SwiftUI
 
 @MainActor
 protocol MiniPanelCoordinating: AnyObject {
+    var isVisible: Bool { get }
     func show(viewModel: SessionViewModel, shape: MiniPanelShape)
     func hide()
 }
@@ -11,6 +12,7 @@ protocol MiniPanelCoordinating: AnyObject {
 final class MiniPanelCoordinator: MiniPanelCoordinating {
     private var panel: NSPanel?
     private var currentShape: MiniPanelShape = .square
+    var isVisible: Bool { panel?.isVisible ?? false }
 
     func show(viewModel: SessionViewModel, shape: MiniPanelShape) {
         if panel == nil {
