@@ -37,6 +37,35 @@ xcodebuild -project houra.xcodeproj -scheme houra -destination 'platform=macOS' 
 xcodebuild -project houra.xcodeproj -scheme houra -destination 'platform=macOS' test -only-testing:houraTests
 ```
 
+## DMG 배포
+
+### 1) 로컬 DMG 생성
+
+```bash
+./scripts/release_dmg.sh
+```
+
+### 2) 공개 배포용 서명 + 노터라이즈
+
+노터라이즈 프로필 1회 등록:
+
+```bash
+./scripts/setup_notary_profile.sh \
+  --profile "houra-notary" \
+  --apple-id "you@example.com" \
+  --team-id "ABCDE12345" \
+  --password "app-specific-password"
+```
+
+서명/노터라이즈/스테이플:
+
+```bash
+./scripts/release_dmg.sh \
+  --sign-identity "Developer ID Application: Your Name (ABCDE12345)" \
+  --notarize \
+  --notary-profile "houra-notary"
+```
+
 ## 라이선스
 
-MIT. [LICENSE](LICENSE) 참조.
+Apache-2.0. [LICENSE](LICENSE) 참조.

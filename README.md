@@ -71,6 +71,39 @@ Open the project in Xcode and run the `houra` scheme.
 xcodebuild -project houra.xcodeproj -scheme houra -destination 'platform=macOS' test -only-testing:houraTests
 ```
 
+## Distribution (DMG)
+
+### 1) Build DMG (unsigned / local)
+
+```bash
+./scripts/release_dmg.sh
+```
+
+Output:
+
+- `dist/houra-Release.dmg`
+
+### 2) Sign + notarize for public distribution
+
+Prepare a keychain profile once:
+
+```bash
+./scripts/setup_notary_profile.sh \
+  --profile "houra-notary" \
+  --apple-id "you@example.com" \
+  --team-id "ABCDE12345" \
+  --password "app-specific-password"
+```
+
+Build, sign, notarize, and staple:
+
+```bash
+./scripts/release_dmg.sh \
+  --sign-identity "Developer ID Application: Your Name (ABCDE12345)" \
+  --notarize \
+  --notary-profile "houra-notary"
+```
+
 ## Usage
 
 1. Open Houra from the menu bar.
@@ -143,4 +176,4 @@ Issues and PRs are welcome.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
