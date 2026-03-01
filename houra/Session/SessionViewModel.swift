@@ -75,15 +75,15 @@ final class SessionViewModel: ObservableObject {
             }
             .store(in: &cancellables)
 
-        Publishers.Merge(
-            settingsStore.$miniPanelShape.map { _ in () },
-            settingsStore.$timerDisplayStyle.map { _ in () }
-        )
-        .sink { [weak self] _ in
-            guard let self, self.isMiniPanelVisible else { return }
-            self.panelCoordinator.show(viewModel: self, shape: self.panelShapeForCurrentState)
-        }
-        .store(in: &cancellables)
+        Publishers.CombineLatest(settingsStore.$miniPanelShape, settingsStore.$timerDisplayStyle)
+            .sink { [weak self] shape, displayStyle in
+                guard let self, self.isMiniPanelVisible else { return }
+                self.panelCoordinator.show(
+                    viewModel: self,
+                    shape: self.effectivePanelShape(for: shape, displayStyle: displayStyle)
+                )
+            }
+            .store(in: &cancellables)
     }
 
     nonisolated deinit {}
@@ -357,9 +357,13 @@ final class SessionViewModel: ObservableObject {
     }
 
     private var panelShapeForCurrentState: MiniPanelShape {
-        if state == .finished || settingsStore.timerDisplayStyle != .number {
+        effectivePanelShape(for: settingsStore.miniPanelShape, displayStyle: settingsStore.timerDisplayStyle)
+    }
+
+    private func effectivePanelShape(for shape: MiniPanelShape, displayStyle: TimerDisplayStyle) -> MiniPanelShape {
+        if state == .finished || displayStyle != .number {
             return .square
         }
-        return settingsStore.miniPanelShape
+        return shape
     }
 }

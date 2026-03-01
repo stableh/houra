@@ -23,6 +23,7 @@ struct SettingsView: View {
                 Picker("Mini panel shape", selection: $miniPanelShapeSelection) {
                     ForEach(MiniPanelShape.allCases) { shape in
                         Text(shape.title).tag(shape)
+                            .disabled(timerDisplayStyleSelection != .number && shape == .wide)
                     }
                 }
                 .pickerStyle(.segmented)
@@ -68,6 +69,9 @@ struct SettingsView: View {
         .onAppear {
             miniPanelShapeSelection = settingsStore.miniPanelShape
             timerDisplayStyleSelection = settingsStore.timerDisplayStyle
+            if timerDisplayStyleSelection != .number {
+                miniPanelShapeSelection = .square
+            }
         }
         .onChange(of: settingsStore.miniPanelShape) { _, newValue in
             if miniPanelShapeSelection != newValue {
@@ -75,6 +79,10 @@ struct SettingsView: View {
             }
         }
         .onChange(of: miniPanelShapeSelection) { _, newValue in
+            if timerDisplayStyleSelection != .number, newValue != .square {
+                miniPanelShapeSelection = .square
+                return
+            }
             if settingsStore.miniPanelShape == newValue {
                 return
             }
@@ -88,6 +96,9 @@ struct SettingsView: View {
             }
         }
         .onChange(of: timerDisplayStyleSelection) { _, newValue in
+            if newValue != .number, miniPanelShapeSelection != .square {
+                miniPanelShapeSelection = .square
+            }
             if settingsStore.timerDisplayStyle == newValue {
                 return
             }
