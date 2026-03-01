@@ -1,37 +1,146 @@
 # Houra (macOS)
 
-Houra is a menu bar-first macOS focus ritual app.
+Menu bar-first focus ritual app for macOS.
 
-## MVP implemented
+[Korean README](README.ko.md)
 
-- Menu bar app with `MenuBarExtra` popover
+## Why Houra
+
+Houra is designed as a "start focus ritual," not a productivity dashboard.
+You set one goal, pick a session mode, and enter a quiet always-on-top flow.
+
+## Features
+
+- Menu bar app (`MenuBarExtra`)
 - Session state machine (`idle`, `ready`, `running`, `paused`, `finished`)
-- Countdown timer engine with start/pause/resume/end
-- Always-on-top mini panel (`NSPanel`) with pause/resume/end controls
-- Goal input, duration presets (25/45/60/90), optional custom stepper
-- Settings persistence (`UserDefaults`)
-- Unit tests for state machine and session flow
+- Timer and stopwatch modes
+- Always-on-top mini panel (`NSPanel`)
+- Mini panel shape:
+  - `Square`
+  - `Wide` (enabled only when timer display is `Number`)
+- Timer display styles:
+  - `Number`
+  - `Pomodoro` (filled circular progress)
+  - `Both` (number + circular progress)
+- Mini panel translucency controls:
+  - Toggle on/off
+  - Opacity slider (content + background)
+- One-line session goal
+- Editable duration presets (default: 25 / 45 / 60 / 90)
+- Persistent settings via `UserDefaults`
+- Completion animation with `.lottie`
 
-## Build
+## Screenshots
+
+### Menu Popover (Session Setup)
+
+![Menu popover settings](docs/images/menu-popover-settings.png)
+
+### Mini Panel - Number Mode (Wide)
+
+![Mini panel number wide](docs/images/mini-panel-number-wide.png)
+
+### Mini Panel - Pomodoro Mode (Filled Circle)
+
+![Mini panel pomodoro solid](docs/images/mini-panel-pomodoro-solid.png)
+
+### Mini Panel - Both Mode (Number + Pomodoro)
+
+![Mini panel pomodoro both](docs/images/mini-panel-pomodoro-both.png)
+
+## Quick Start
+
+### Requirements
+
+- macOS
+- Xcode 15+
+
+### Build
 
 ```bash
 xcodebuild -project houra.xcodeproj -scheme houra -destination 'platform=macOS' build
 ```
 
-## Test
+### Run
+
+Open the project in Xcode and run the `houra` scheme.
+
+### Test
 
 ```bash
 xcodebuild -project houra.xcodeproj -scheme houra -destination 'platform=macOS' test -only-testing:houraTests
 ```
 
-## Key folders
+## Usage
 
-- `houra/AppRoot`: app entry and app delegate
+1. Open Houra from the menu bar.
+2. Enter one goal and select Timer or Stopwatch.
+3. Choose duration (or type a custom value for timer mode).
+4. Press `Start`.
+5. Use mini panel controls for `Pause/Resume` and `End`.
+
+## Settings
+
+| Option | Description |
+|---|---|
+| Auto show mini panel | Show mini panel automatically on session start |
+| Start sound / End sound | Toggle start and end sounds |
+| Mini panel shape | `Square`, `Wide` (`Wide` is `Number`-only) |
+| Timer display | `Number`, `Pomodoro`, `Both` |
+| Mini panel translucency | Toggle and adjust opacity for panel visuals |
+
+## Design Direction
+
+- Warm
+- Quiet
+- Focused
+- Solid
+
+## Tech Stack
+
+- Swift
+- SwiftUI
+- AppKit (`NSPanel`, menu bar integration)
+- Combine
+- UserDefaults
+- DotLottie (`.lottie` playback)
+
+## Architecture
+
+- MVVM + explicit session state machine
+- `SessionViewModel` orchestrates session lifecycle and panel behavior
+- Absolute-time timer calculation for stable countdown behavior
+
+## Project Structure
+
+- `houra/AppRoot`: app lifecycle and app delegate
 - `houra/Session`: state machine, timer engine, session view model
-- `houra/UI`: design system tokens, components, menu bar UI, mini panel UI
-- `houra/Media`: sound effects
-- `houra/Persistence`: settings store
+- `houra/UI`: design tokens, components, menu UI, mini panel UI
+- `houra/Persistence`: settings storage
+- `houra/Media`: sound handling
+- `houra/Resources`: app assets including Lottie files
 
-## Known issues
+## Roadmap
 
-- `houraTests` currently keep some test view-model instances retained intentionally to avoid a runtime deallocation crash in the current test runtime environment.
+- Session history and analytics
+- Global shortcuts (start/pause/toggle panel)
+- Panel snap/auto-hide behaviors
+- Richer end-of-session summary
+
+## Contributing
+
+Issues and PRs are welcome.
+
+- Use `feature/*`, `fix/*`, `chore/*` branch naming.
+- Keep commits focused and descriptive.
+- Include screenshots for UI changes.
+- Include test updates or reproduction notes for behavior changes.
+
+## Known Limitations
+
+- Network media playback is currently removed.
+- Some system framework logs may appear at runtime even when app behavior is normal.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
