@@ -197,7 +197,7 @@ private final class FakeMiniPanelCoordinator: MiniPanelCoordinating {
     var showCount = 0
     var hideCount = 0
 
-    func show(viewModel: SessionViewModel) {
+    func show(viewModel: SessionViewModel, shape: MiniPanelShape) {
         showCount += 1
     }
 

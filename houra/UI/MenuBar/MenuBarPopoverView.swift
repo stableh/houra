@@ -9,6 +9,7 @@ struct MenuBarPopoverView: View {
     @State private var isSettingsExpanded = false
     @State private var isEditingPresets = false
     @State private var presetInputs: [String] = []
+    @State private var miniPanelShapeSelection: MiniPanelShape = .square
 
     var body: some View {
         VStack(alignment: .leading, spacing: HouraSpacing.space12) {
@@ -49,7 +50,10 @@ struct MenuBarPopoverView: View {
         .onAppear {
             customDurationInput = String(viewModel.selectedDurationMinutes)
             presetInputs = settingsStore.timerDurationPresets.map(String.init)
-            viewModel.enterReady()
+            miniPanelShapeSelection = settingsStore.miniPanelShape
+            DispatchQueue.main.async {
+                viewModel.enterReady()
+            }
         }
         .onChange(of: isCustomDurationFocused) { _, focused in
             if !focused {
@@ -69,6 +73,19 @@ struct MenuBarPopoverView: View {
         .onChange(of: settingsStore.timerDurationPresets) { _, newValue in
             if !isEditingPresets {
                 presetInputs = newValue.map(String.init)
+            }
+        }
+        .onChange(of: settingsStore.miniPanelShape) { _, newValue in
+            if miniPanelShapeSelection != newValue {
+                miniPanelShapeSelection = newValue
+            }
+        }
+        .onChange(of: miniPanelShapeSelection) { _, newValue in
+            if settingsStore.miniPanelShape == newValue {
+                return
+            }
+            DispatchQueue.main.async {
+                settingsStore.miniPanelShape = newValue
             }
         }
     }
@@ -140,6 +157,16 @@ struct MenuBarPopoverView: View {
                 Toggle("Auto show mini panel", isOn: $settingsStore.autoShowMiniPanelOnStart)
                 Toggle("Start sound", isOn: $settingsStore.startSoundEnabled)
                 Toggle("End sound", isOn: $settingsStore.endSoundEnabled)
+
+                VStack(alignment: .leading, spacing: HouraSpacing.space4) {
+
+                    Picker("Mini panel shape", selection: $miniPanelShapeSelection) {
+                        ForEach(MiniPanelShape.allCases) { shape in
+                            Text(shape.title).tag(shape)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
 
                 SecondaryButton(title: "Show Mini Panel") {
                     viewModel.showMiniPanel()

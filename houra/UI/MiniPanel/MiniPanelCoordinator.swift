@@ -3,21 +3,25 @@ import SwiftUI
 
 @MainActor
 protocol MiniPanelCoordinating: AnyObject {
-    func show(viewModel: SessionViewModel)
+    func show(viewModel: SessionViewModel, shape: MiniPanelShape)
     func hide()
 }
 
 @MainActor
 final class MiniPanelCoordinator: MiniPanelCoordinating {
     private var panel: NSPanel?
-    private let panelSize = NSSize(width: 280, height: 280)
+    private var currentShape: MiniPanelShape = .square
 
-    func show(viewModel: SessionViewModel) {
+    func show(viewModel: SessionViewModel, shape: MiniPanelShape) {
         if panel == nil {
-            panel = buildPanel(viewModel: viewModel)
+            currentShape = shape
+            panel = buildPanel(viewModel: viewModel, shape: shape)
+        } else if currentShape != shape, let panel {
+            currentShape = shape
+            resize(panel: panel, to: shape.panelSize)
         }
 
-        panel?.contentViewController = NSHostingController(rootView: MiniPanelView(viewModel: viewModel))
+        panel?.contentViewController = NSHostingController(rootView: MiniPanelView(viewModel: viewModel, shape: shape))
         panel?.makeKeyAndOrderFront(nil)
         panel?.orderFrontRegardless()
     }
@@ -26,9 +30,10 @@ final class MiniPanelCoordinator: MiniPanelCoordinating {
         panel?.orderOut(nil)
     }
 
-    private func buildPanel(viewModel: SessionViewModel) -> NSPanel {
+    private func buildPanel(viewModel: SessionViewModel, shape: MiniPanelShape) -> NSPanel {
+        let size = shape.panelSize
         let panel = NSPanel(
-            contentRect: NSRect(x: 160, y: 220, width: panelSize.width, height: panelSize.height),
+            contentRect: NSRect(x: 160, y: 220, width: size.width, height: size.height),
             styleMask: [.nonactivatingPanel, .borderless],
             backing: .buffered,
             defer: false
@@ -43,8 +48,19 @@ final class MiniPanelCoordinator: MiniPanelCoordinating {
         panel.hasShadow = true
         panel.hidesOnDeactivate = false
 
-        panel.contentViewController = NSHostingController(rootView: MiniPanelView(viewModel: viewModel))
+        panel.contentViewController = NSHostingController(rootView: MiniPanelView(viewModel: viewModel, shape: shape))
 
         return panel
+    }
+
+    private func resize(panel: NSPanel, to size: CGSize) {
+        let currentFrame = panel.frame
+        let newFrame = NSRect(
+            x: currentFrame.minX,
+            y: currentFrame.maxY - size.height,
+            width: size.width,
+            height: size.height
+        )
+        panel.setFrame(newFrame, display: true, animate: false)
     }
 }

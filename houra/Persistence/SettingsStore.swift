@@ -1,5 +1,31 @@
 import Foundation
 import Combine
+import CoreGraphics
+
+enum MiniPanelShape: String, CaseIterable, Identifiable {
+    case square
+    case wide
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .square:
+            return "Square"
+        case .wide:
+            return "Wide"
+        }
+    }
+
+    var panelSize: CGSize {
+        switch self {
+        case .square:
+            return CGSize(width: 200, height: 200)
+        case .wide:
+            return CGSize(width: 200, height: 150)
+        }
+    }
+}
 
 @MainActor
 final class SettingsStore: ObservableObject {
@@ -15,14 +41,13 @@ final class SettingsStore: ObservableObject {
         didSet { defaults.set(endSoundEnabled, forKey: Keys.endSoundEnabled) }
     }
 
+    @Published var miniPanelShape: MiniPanelShape {
+        didSet { defaults.set(miniPanelShape.rawValue, forKey: Keys.miniPanelShape) }
+    }
+
     @Published var timerDurationPresets: [Int] {
         didSet {
-            let normalized = Self.normalizedPresets(timerDurationPresets)
-            if normalized != timerDurationPresets {
-                timerDurationPresets = normalized
-                return
-            }
-            defaults.set(normalized, forKey: Keys.timerDurationPresets)
+            defaults.set(timerDurationPresets, forKey: Keys.timerDurationPresets)
         }
     }
 
@@ -33,6 +58,8 @@ final class SettingsStore: ObservableObject {
         autoShowMiniPanelOnStart = defaults.object(forKey: Keys.autoShowMiniPanelOnStart) as? Bool ?? false
         startSoundEnabled = defaults.object(forKey: Keys.startSoundEnabled) as? Bool ?? true
         endSoundEnabled = defaults.object(forKey: Keys.endSoundEnabled) as? Bool ?? true
+        let storedShape = defaults.string(forKey: Keys.miniPanelShape) ?? MiniPanelShape.square.rawValue
+        miniPanelShape = MiniPanelShape(rawValue: storedShape) ?? .square
         let storedPresets = defaults.array(forKey: Keys.timerDurationPresets) as? [Int] ?? [25, 45, 60, 90]
         timerDurationPresets = Self.normalizedPresets(storedPresets)
     }
@@ -61,5 +88,6 @@ private enum Keys {
     static let autoShowMiniPanelOnStart = "settings.autoShowMiniPanelOnStart"
     static let startSoundEnabled = "settings.startSoundEnabled"
     static let endSoundEnabled = "settings.endSoundEnabled"
+    static let miniPanelShape = "settings.miniPanelShape"
     static let timerDurationPresets = "settings.timerDurationPresets"
 }

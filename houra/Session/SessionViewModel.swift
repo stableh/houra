@@ -169,7 +169,7 @@ final class SessionViewModel: ObservableObject {
         }
 
         if settingsStore.autoShowMiniPanelOnStart {
-            panelCoordinator.show(viewModel: self)
+            panelCoordinator.show(viewModel: self, shape: settingsStore.miniPanelShape)
         }
     }
 
@@ -225,7 +225,7 @@ final class SessionViewModel: ObservableObject {
     }
 
     func showMiniPanel() {
-        panelCoordinator.show(viewModel: self)
+        panelCoordinator.show(viewModel: self, shape: panelShapeForCurrentState)
     }
 
     func hideMiniPanel() {
@@ -257,7 +257,7 @@ final class SessionViewModel: ObservableObject {
             soundEffectPlayer.playEnd()
         }
 
-        panelCoordinator.show(viewModel: self)
+        panelCoordinator.show(viewModel: self, shape: panelShapeForCurrentState)
     }
 
     private func accumulateElapsed() {
@@ -307,5 +307,9 @@ final class SessionViewModel: ObservableObject {
         }
 
         return String(format: "%02d:%02d", minutes, seconds)
+    }
+
+    private var panelShapeForCurrentState: MiniPanelShape {
+        state == .finished ? .square : settingsStore.miniPanelShape
     }
 }

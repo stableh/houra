@@ -2,7 +2,7 @@ import SwiftUI
 
 struct MiniPanelView: View {
     @ObservedObject var viewModel: SessionViewModel
-    private let panelSize: CGFloat = 280
+    let shape: MiniPanelShape
 
     var body: some View {
         Surface(useMaterial: false, contentPadding: HouraSpacing.space8) {
@@ -14,7 +14,7 @@ struct MiniPanelView: View {
                 }
             }
         }
-        .frame(width: panelSize, height: panelSize)
+        .frame(width: shape.panelSize.width, height: shape.panelSize.height)
     }
 
     private var sessionContent: some View {
@@ -69,8 +69,7 @@ struct MiniPanelView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .center)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.top, HouraSpacing.space8)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
 
             Button {
                 viewModel.hideMiniPanel()
