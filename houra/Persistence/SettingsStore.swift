@@ -27,6 +27,25 @@ enum MiniPanelShape: String, CaseIterable, Identifiable {
     }
 }
 
+enum TimerDisplayStyle: String, CaseIterable, Identifiable {
+    case number
+    case pomodoro
+    case numberAndPomodoro
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .number:
+            return "Number"
+        case .pomodoro:
+            return "Pomodoro"
+        case .numberAndPomodoro:
+            return "Both"
+        }
+    }
+}
+
 @MainActor
 final class SettingsStore: ObservableObject {
     @Published var autoShowMiniPanelOnStart: Bool {
@@ -42,7 +61,37 @@ final class SettingsStore: ObservableObject {
     }
 
     @Published var miniPanelShape: MiniPanelShape {
-        didSet { defaults.set(miniPanelShape.rawValue, forKey: Keys.miniPanelShape) }
+        didSet {
+            if timerDisplayStyle != .number, miniPanelShape != .square {
+                miniPanelShape = .square
+                return
+            }
+            defaults.set(miniPanelShape.rawValue, forKey: Keys.miniPanelShape)
+        }
+    }
+
+    @Published var timerDisplayStyle: TimerDisplayStyle {
+        didSet {
+            defaults.set(timerDisplayStyle.rawValue, forKey: Keys.timerDisplayStyle)
+            if timerDisplayStyle != .number, miniPanelShape != .square {
+                miniPanelShape = .square
+            }
+        }
+    }
+
+    @Published var miniPanelTranslucencyEnabled: Bool {
+        didSet { defaults.set(miniPanelTranslucencyEnabled, forKey: Keys.miniPanelTranslucencyEnabled) }
+    }
+
+    @Published var miniPanelElementsOpacity: Double {
+        didSet {
+            let clamped = min(max(miniPanelElementsOpacity, 0.2), 1.0)
+            if clamped != miniPanelElementsOpacity {
+                miniPanelElementsOpacity = clamped
+                return
+            }
+            defaults.set(clamped, forKey: Keys.miniPanelElementsOpacity)
+        }
     }
 
     @Published var timerDurationPresets: [Int] {
@@ -58,10 +107,18 @@ final class SettingsStore: ObservableObject {
         autoShowMiniPanelOnStart = defaults.object(forKey: Keys.autoShowMiniPanelOnStart) as? Bool ?? false
         startSoundEnabled = defaults.object(forKey: Keys.startSoundEnabled) as? Bool ?? true
         endSoundEnabled = defaults.object(forKey: Keys.endSoundEnabled) as? Bool ?? true
+        miniPanelTranslucencyEnabled = defaults.object(forKey: Keys.miniPanelTranslucencyEnabled) as? Bool ?? false
+        let storedOpacity = defaults.object(forKey: Keys.miniPanelElementsOpacity) as? Double ?? 0.75
+        miniPanelElementsOpacity = min(max(storedOpacity, 0.2), 1.0)
         let storedShape = defaults.string(forKey: Keys.miniPanelShape) ?? MiniPanelShape.square.rawValue
         miniPanelShape = MiniPanelShape(rawValue: storedShape) ?? .square
+        let storedDisplayStyle = defaults.string(forKey: Keys.timerDisplayStyle) ?? TimerDisplayStyle.number.rawValue
+        timerDisplayStyle = TimerDisplayStyle(rawValue: storedDisplayStyle) ?? .number
         let storedPresets = defaults.array(forKey: Keys.timerDurationPresets) as? [Int] ?? [25, 45, 60, 90]
         timerDurationPresets = Self.normalizedPresets(storedPresets)
+        if timerDisplayStyle != .number {
+            miniPanelShape = .square
+        }
     }
 
     func updateTimerDurationPreset(at index: Int, minutes: Int) {
@@ -89,5 +146,8 @@ private enum Keys {
     static let startSoundEnabled = "settings.startSoundEnabled"
     static let endSoundEnabled = "settings.endSoundEnabled"
     static let miniPanelShape = "settings.miniPanelShape"
+    static let timerDisplayStyle = "settings.timerDisplayStyle"
+    static let miniPanelTranslucencyEnabled = "settings.miniPanelTranslucencyEnabled"
+    static let miniPanelElementsOpacity = "settings.miniPanelElementsOpacity"
     static let timerDurationPresets = "settings.timerDurationPresets"
 }

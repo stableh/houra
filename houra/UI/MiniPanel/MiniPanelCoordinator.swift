@@ -22,7 +22,6 @@ final class MiniPanelCoordinator: MiniPanelCoordinating {
         }
 
         panel?.contentViewController = NSHostingController(rootView: MiniPanelView(viewModel: viewModel, shape: shape))
-        panel?.makeKeyAndOrderFront(nil)
         panel?.orderFrontRegardless()
     }
 

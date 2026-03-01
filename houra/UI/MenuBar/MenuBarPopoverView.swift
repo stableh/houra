@@ -10,6 +10,7 @@ struct MenuBarPopoverView: View {
     @State private var isEditingPresets = false
     @State private var presetInputs: [String] = []
     @State private var miniPanelShapeSelection: MiniPanelShape = .square
+    @State private var timerDisplayStyleSelection: TimerDisplayStyle = .number
 
     var body: some View {
         VStack(alignment: .leading, spacing: HouraSpacing.space12) {
@@ -51,6 +52,7 @@ struct MenuBarPopoverView: View {
             customDurationInput = String(viewModel.selectedDurationMinutes)
             presetInputs = settingsStore.timerDurationPresets.map(String.init)
             miniPanelShapeSelection = settingsStore.miniPanelShape
+            timerDisplayStyleSelection = settingsStore.timerDisplayStyle
             DispatchQueue.main.async {
                 viewModel.enterReady()
             }
@@ -86,6 +88,19 @@ struct MenuBarPopoverView: View {
             }
             DispatchQueue.main.async {
                 settingsStore.miniPanelShape = newValue
+            }
+        }
+        .onChange(of: settingsStore.timerDisplayStyle) { _, newValue in
+            if timerDisplayStyleSelection != newValue {
+                timerDisplayStyleSelection = newValue
+            }
+        }
+        .onChange(of: timerDisplayStyleSelection) { _, newValue in
+            if settingsStore.timerDisplayStyle == newValue {
+                return
+            }
+            DispatchQueue.main.async {
+                settingsStore.timerDisplayStyle = newValue
             }
         }
     }
@@ -159,6 +174,8 @@ struct MenuBarPopoverView: View {
                 Toggle("End sound", isOn: $settingsStore.endSoundEnabled)
 
                 VStack(alignment: .leading, spacing: HouraSpacing.space4) {
+                    Text("Mini panel shape")
+                        .foregroundStyle(HouraColor.textSecondary)
 
                     Picker("Mini panel shape", selection: $miniPanelShapeSelection) {
                         ForEach(MiniPanelShape.allCases) { shape in
@@ -166,6 +183,34 @@ struct MenuBarPopoverView: View {
                         }
                     }
                     .pickerStyle(.segmented)
+                }
+
+                VStack(alignment: .leading, spacing: HouraSpacing.space4) {
+                    Text("Timer display")
+                        .foregroundStyle(HouraColor.textSecondary)
+
+                    Picker("Timer display", selection: $timerDisplayStyleSelection) {
+                        ForEach(TimerDisplayStyle.allCases) { style in
+                            Text(style.title).tag(style)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                }
+
+                Toggle("Mini panel translucency", isOn: $settingsStore.miniPanelTranslucencyEnabled)
+
+                if settingsStore.miniPanelTranslucencyEnabled {
+                    VStack(alignment: .leading, spacing: HouraSpacing.space4) {
+                        HStack {
+                            Text("Opacity")
+                                .foregroundStyle(HouraColor.textSecondary)
+                            Spacer(minLength: 0)
+                            Text("\(Int((settingsStore.miniPanelElementsOpacity * 100).rounded()))%")
+                                .foregroundStyle(HouraColor.textTertiary)
+                        }
+
+                        Slider(value: $settingsStore.miniPanelElementsOpacity, in: 0.2...1.0)
+                    }
                 }
 
                 SecondaryButton(title: "Show Mini Panel") {

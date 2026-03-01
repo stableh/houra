@@ -32,6 +32,8 @@ final class SessionViewModel: ObservableObject {
     private let settingsStore: SettingsStore
     private let panelCoordinator: MiniPanelCoordinating
     private let soundEffectPlayer: SoundEffectPlaying
+    private var cancellables = Set<AnyCancellable>()
+    private var isMiniPanelVisible = false
 
     private var currentSessionDuration: TimeInterval = 0
 
@@ -66,6 +68,22 @@ final class SessionViewModel: ObservableObject {
             guard let self else { return }
             self.handleTimerFinished()
         }
+
+        settingsStore.objectWillChange
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
+            }
+            .store(in: &cancellables)
+
+        Publishers.Merge(
+            settingsStore.$miniPanelShape.map { _ in () },
+            settingsStore.$timerDisplayStyle.map { _ in () }
+        )
+        .sink { [weak self] _ in
+            guard let self, self.isMiniPanelVisible else { return }
+            self.panelCoordinator.show(viewModel: self, shape: self.panelShapeForCurrentState)
+        }
+        .store(in: &cancellables)
     }
 
     nonisolated deinit {}
@@ -128,6 +146,29 @@ final class SessionViewModel: ObservableObject {
         }
     }
 
+    var timerDisplayStyle: TimerDisplayStyle {
+        settingsStore.timerDisplayStyle
+    }
+
+    var miniPanelContentOpacity: Double {
+        settingsStore.miniPanelTranslucencyEnabled ? settingsStore.miniPanelElementsOpacity : 1.0
+    }
+
+    var timerProgress: Double? {
+        guard sessionMode == .timer else { return nil }
+
+        switch state {
+        case .idle, .ready:
+            return 1.0
+        case .finished:
+            return 0.0
+        case .running, .paused:
+            guard currentSessionDuration > 0 else { return 1.0 }
+            let ratio = remainingSeconds / currentSessionDuration
+            return min(max(ratio, 0), 1)
+        }
+    }
+
     func enterReady() {
         if state == .idle {
             _ = transition(.enterReady)
@@ -169,7 +210,8 @@ final class SessionViewModel: ObservableObject {
         }
 
         if settingsStore.autoShowMiniPanelOnStart {
-            panelCoordinator.show(viewModel: self, shape: settingsStore.miniPanelShape)
+            panelCoordinator.show(viewModel: self, shape: panelShapeForCurrentState)
+            isMiniPanelVisible = true
         }
     }
 
@@ -212,6 +254,7 @@ final class SessionViewModel: ObservableObject {
 
         _ = transition(.reset)
         panelCoordinator.hide()
+        isMiniPanelVisible = false
     }
 
     func dismissFinishedState() {
@@ -221,15 +264,18 @@ final class SessionViewModel: ObservableObject {
             remainingSeconds = 0
             activeGoal = ""
             panelCoordinator.hide()
+            isMiniPanelVisible = false
         }
     }
 
     func showMiniPanel() {
         panelCoordinator.show(viewModel: self, shape: panelShapeForCurrentState)
+        isMiniPanelVisible = true
     }
 
     func hideMiniPanel() {
         panelCoordinator.hide()
+        isMiniPanelVisible = false
     }
 
     private func handleTimerFinished() {
@@ -258,6 +304,7 @@ final class SessionViewModel: ObservableObject {
         }
 
         panelCoordinator.show(viewModel: self, shape: panelShapeForCurrentState)
+        isMiniPanelVisible = true
     }
 
     private func accumulateElapsed() {
@@ -310,6 +357,9 @@ final class SessionViewModel: ObservableObject {
     }
 
     private var panelShapeForCurrentState: MiniPanelShape {
-        state == .finished ? .square : settingsStore.miniPanelShape
+        if state == .finished || settingsStore.timerDisplayStyle != .number {
+            return .square
+        }
+        return settingsStore.miniPanelShape
     }
 }

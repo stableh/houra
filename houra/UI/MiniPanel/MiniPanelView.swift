@@ -5,7 +5,11 @@ struct MiniPanelView: View {
     let shape: MiniPanelShape
 
     var body: some View {
-        Surface(useMaterial: false, contentPadding: HouraSpacing.space8) {
+        Surface(
+            useMaterial: false,
+            contentPadding: HouraSpacing.space8,
+            backgroundOpacity: viewModel.miniPanelContentOpacity
+        ) {
             Group {
                 if viewModel.state == .finished {
                     finishedContent
@@ -13,6 +17,7 @@ struct MiniPanelView: View {
                     sessionContent
                 }
             }
+            .opacity(viewModel.miniPanelContentOpacity)
         }
         .frame(width: shape.panelSize.width, height: shape.panelSize.height)
     }
@@ -20,7 +25,13 @@ struct MiniPanelView: View {
     private var sessionContent: some View {
         ZStack(alignment: .topTrailing) {
             VStack(spacing: HouraSpacing.space8) {
-                TimerDisplay(mode: viewModel.sessionMode, seconds: viewModel.remainingSeconds)
+                TimerDisplay(
+                    mode: viewModel.sessionMode,
+                    seconds: viewModel.remainingSeconds,
+                    style: viewModel.timerDisplayStyle,
+                    progress: viewModel.timerProgress,
+                    ringDiameter: shape == .wide ? 74 : 92
+                )
                     .frame(maxWidth: .infinity, alignment: .center)
 
                 if !viewModel.activeGoal.isEmpty {
