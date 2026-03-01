@@ -1,1 +1,13 @@
 default.profraw
+
+# Xcode user-local files
+**/xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+
+# macOS noise
+.DS_Store
+
+# Build artifacts
+DerivedData/
+build/
