@@ -22,6 +22,8 @@ struct houraApp: App {
             notificationSender: notificationSender
         )
 
+        notificationSender.requestAuthorizationIfNeeded()
+
         _settingsStore = StateObject(wrappedValue: settingsStore)
         _sessionViewModel = StateObject(wrappedValue: sessionViewModel)
     }

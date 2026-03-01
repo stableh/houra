@@ -86,9 +86,8 @@ struct MenuBarPopoverView: View {
             }
         }
         .onChange(of: miniPanelShapeSelection) { _, newValue in
-            if timerDisplayStyleSelection != .number, newValue != .square {
-                miniPanelShapeSelection = .square
-                return
+            if newValue == .wide, timerDisplayStyleSelection != .number {
+                timerDisplayStyleSelection = .number
             }
             if settingsStore.miniPanelShape == newValue {
                 return
@@ -190,7 +189,6 @@ struct MenuBarPopoverView: View {
                     Picker("Mini panel shape", selection: $miniPanelShapeSelection) {
                         ForEach(MiniPanelShape.allCases) { shape in
                             Text(shape.title).tag(shape)
-                                .disabled(timerDisplayStyleSelection != .number && shape == .wide)
                         }
                     }
                     .pickerStyle(.segmented)

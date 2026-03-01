@@ -111,7 +111,7 @@ final class houraTests: XCTestCase {
     }
 
     @MainActor
-    func testSessionViewModelFinishDoesNotNotifyWhenMiniPanelVisible() {
+    func testSessionViewModelFinishNotifiesWhenMiniPanelVisible() {
         let defaults = isolatedDefaults()
         let settingsStore = SettingsStore(defaults: defaults)
         settingsStore.autoShowMiniPanelOnStart = true
@@ -140,7 +140,7 @@ final class houraTests: XCTestCase {
         timer.emitFinish()
 
         XCTAssertEqual(viewModel.state, .finished)
-        XCTAssertEqual(notification.completedNotificationCount, 0)
+        XCTAssertEqual(notification.completedNotificationCount, 1)
         XCTAssertTrue(panel.isVisible)
     }
 

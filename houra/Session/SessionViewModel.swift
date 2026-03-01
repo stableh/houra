@@ -310,7 +310,7 @@ final class SessionViewModel: ObservableObject {
             soundEffectPlayer.playEnd()
         }
 
-        if completed && !wasMiniPanelVisible {
+        if completed {
             notificationSender.notifySessionCompleted(goal: activeGoal)
         }
 
