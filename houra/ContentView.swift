@@ -1,24 +1,10 @@
-//
-//  ContentView.swift
-//  houra
-//
-//  Created by 안정현 on 3/1/26.
-//
-
 import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
-        }
-        .padding()
+        Text("Houra")
+            .foregroundStyle(HouraColor.textPrimary)
+            .padding()
+            .background(HouraColor.bgBase)
     }
-}
-
-#Preview {
-    ContentView()
 }
