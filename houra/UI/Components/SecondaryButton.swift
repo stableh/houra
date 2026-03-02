@@ -14,7 +14,7 @@ struct SecondaryButton: View {
     var body: some View {
         Button(role: role, action: action) {
             Text(title)
-                .font(HouraTypography.caption.weight(.semibold))
+                .font(HouraTypography.Popover.meta.weight(.semibold))
                 .foregroundStyle(role == .destructive ? HouraColor.danger : HouraColor.textSecondary)
                 .padding(.vertical, HouraSpacing.space4)
                 .padding(.horizontal, HouraSpacing.space8)

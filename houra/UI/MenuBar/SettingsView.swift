@@ -8,7 +8,7 @@ struct SettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: HouraSpacing.space12) {
             Text("Houra Settings")
-                .font(HouraTypography.title)
+                .font(HouraTypography.Popover.header)
                 .foregroundStyle(HouraColor.textPrimary)
 
             settingsToggleRow(
@@ -60,11 +60,11 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: HouraSpacing.space4) {
                     HStack {
                         Text("Opacity")
-                            .font(HouraTypography.caption)
+                            .font(HouraTypography.Popover.meta)
                             .foregroundStyle(HouraColor.textSecondary)
                         Spacer(minLength: 0)
                         Text("\(Int((settingsStore.miniPanelElementsOpacity * 100).rounded()))%")
-                            .font(HouraTypography.caption)
+                            .font(HouraTypography.Popover.meta)
                             .foregroundStyle(HouraColor.textTertiary)
                     }
 
@@ -123,7 +123,7 @@ struct SettingsView: View {
     private func settingsToggleRow(title: String, isOn: Binding<Bool>) -> some View {
         HStack(spacing: HouraSpacing.space8) {
             Text(title)
-                .font(HouraTypography.caption)
+                .font(HouraTypography.Popover.row)
                 .foregroundStyle(HouraColor.textSecondary)
             Spacer(minLength: 0)
             Toggle("", isOn: isOn)
@@ -141,7 +141,7 @@ struct SettingsView: View {
     ) -> some View {
         HStack(alignment: .center, spacing: HouraSpacing.space8) {
             Text(title)
-                .font(HouraTypography.caption)
+                .font(HouraTypography.Popover.row)
                 .foregroundStyle(HouraColor.textSecondary)
             Spacer(minLength: 0)
             content()

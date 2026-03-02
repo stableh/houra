@@ -17,7 +17,7 @@ struct MenuBarPopoverView: View {
         VStack(alignment: .leading, spacing: HouraSpacing.space12) {
             HStack(spacing: HouraSpacing.space8) {
                 Text("Houra")
-                    .font(HouraTypography.title)
+                    .font(HouraTypography.Popover.header)
                     .foregroundStyle(HouraColor.textPrimary)
 
                 Spacer(minLength: 0)
@@ -26,7 +26,7 @@ struct MenuBarPopoverView: View {
                     NSApp.terminate(nil)
                 } label: {
                     Image(systemName: "power")
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(HouraTypography.Popover.icon)
                         .foregroundStyle(HouraColor.textTertiary)
                         .padding(HouraSpacing.space4)
                         .contentShape(Rectangle())
@@ -52,11 +52,11 @@ struct MenuBarPopoverView: View {
                     .overlay(HouraColor.divider)
 
                 Text(completionMessage)
-                    .font(HouraTypography.body)
+                    .font(HouraTypography.Popover.row)
                     .foregroundStyle(HouraColor.textSecondary)
 
                 Text("Today \(viewModel.todayTotalTimeLabel) · Completed \(viewModel.todayCompletedSessionCount)")
-                    .font(HouraTypography.caption)
+                    .font(HouraTypography.Popover.meta)
                     .foregroundStyle(HouraColor.textTertiary)
             }
 
@@ -181,7 +181,7 @@ struct MenuBarPopoverView: View {
                     viewModel.sessionMode = mode
                 } label: {
                     Text(mode.title)
-                        .font(HouraTypography.caption.weight(.semibold))
+                        .font(HouraTypography.Popover.control)
                         .foregroundStyle(viewModel.sessionMode == mode ? HouraColor.textPrimary : HouraColor.textTertiary)
                         .padding(.vertical, HouraSpacing.space8)
                         .frame(maxWidth: .infinity)
@@ -210,9 +210,9 @@ struct MenuBarPopoverView: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: isSettingsExpanded ? "chevron.down" : "chevron.right")
-                        .font(.system(size: 9, weight: .semibold))
+                        .font(HouraTypography.Popover.meta.weight(.semibold))
                     Text("Settings")
-                        .font(HouraTypography.body.weight(.semibold))
+                        .font(HouraTypography.Popover.section)
                 }
                 .foregroundStyle(HouraColor.textSecondary)
                 .contentShape(Rectangle())
@@ -269,11 +269,11 @@ struct MenuBarPopoverView: View {
                         VStack(alignment: .leading, spacing: HouraSpacing.space4) {
                             HStack {
                                 Text("Opacity")
-                                    .font(HouraTypography.caption)
+                                    .font(HouraTypography.Popover.meta)
                                     .foregroundStyle(HouraColor.textSecondary)
                                 Spacer(minLength: 0)
                                 Text("\(Int((settingsStore.miniPanelElementsOpacity * 100).rounded()))%")
-                                    .font(HouraTypography.caption)
+                                    .font(HouraTypography.Popover.meta)
                                     .foregroundStyle(HouraColor.textTertiary)
                             }
 
@@ -294,7 +294,7 @@ struct MenuBarPopoverView: View {
     private func settingsToggleRow(title: String, isOn: Binding<Bool>) -> some View {
         HStack(spacing: HouraSpacing.space8) {
             Text(title)
-                .font(HouraTypography.body)
+                .font(HouraTypography.Popover.row)
                 .foregroundStyle(HouraColor.textSecondary)
             Spacer(minLength: 0)
             Toggle("", isOn: isOn)
@@ -313,7 +313,7 @@ struct MenuBarPopoverView: View {
     ) -> some View {
         HStack(alignment: .center, spacing: HouraSpacing.space8) {
             Text(title)
-                .font(HouraTypography.body)
+                .font(HouraTypography.Popover.row)
                 .foregroundStyle(HouraColor.textSecondary)
             Spacer(minLength: 0)
             content()
@@ -344,7 +344,7 @@ struct MenuBarPopoverView: View {
     private var durationHeader: some View {
         HStack(spacing: HouraSpacing.space8) {
             Text("Duration")
-                .font(HouraTypography.caption)
+                .font(HouraTypography.Popover.section)
                 .foregroundStyle(HouraColor.textTertiary)
 
             Spacer(minLength: 0)
@@ -354,7 +354,7 @@ struct MenuBarPopoverView: View {
                     savePresetEditing()
                 } label: {
                     Image(systemName: "externaldrive.fill")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(HouraTypography.Popover.icon)
                         .foregroundStyle(HouraColor.textPrimary)
                         .padding(.vertical, HouraSpacing.space4)
                         .padding(.horizontal, HouraSpacing.space8)
@@ -372,7 +372,7 @@ struct MenuBarPopoverView: View {
                     startPresetEditing()
                 } label: {
                     Image(systemName: "gearshape")
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(HouraTypography.Popover.icon)
                         .foregroundStyle(HouraColor.textTertiary)
                         .padding(.vertical, HouraSpacing.space4)
                         .padding(.horizontal, HouraSpacing.space8)
@@ -393,12 +393,12 @@ struct MenuBarPopoverView: View {
     private var customDurationInputRow: some View {
         HStack(spacing: HouraSpacing.space8) {
             Text("Custom")
-                .font(HouraTypography.caption)
+                .font(HouraTypography.Popover.row)
                 .foregroundStyle(HouraColor.textSecondary)
 
             TextField("Minutes", text: $customDurationInput)
                 .textFieldStyle(.plain)
-                .font(HouraTypography.caption)
+                .font(HouraTypography.Popover.row)
                 .foregroundStyle(HouraColor.textPrimary)
                 .padding(.vertical, HouraSpacing.space4)
                 .padding(.horizontal, HouraSpacing.space8)
@@ -418,7 +418,7 @@ struct MenuBarPopoverView: View {
                 }
 
             Text("min")
-                .font(HouraTypography.caption)
+                .font(HouraTypography.Popover.row)
                 .foregroundStyle(HouraColor.textSecondary)
         }
     }
@@ -428,7 +428,7 @@ struct MenuBarPopoverView: View {
             ForEach(settingsStore.timerDurationPresets.indices, id: \.self) { index in
                 TextField("min", text: presetBinding(for: index))
                     .textFieldStyle(.plain)
-                    .font(HouraTypography.caption)
+                    .font(HouraTypography.Popover.control)
                     .foregroundStyle(HouraColor.textPrimary)
                     .multilineTextAlignment(.center)
                     .padding(.vertical, HouraSpacing.space8)
@@ -541,7 +541,7 @@ struct MenuBarPopoverView: View {
     ) -> some View {
         Button(action: action) {
             Image(systemName: systemName)
-                .font(.system(size: 13, weight: .semibold))
+                .font(HouraTypography.Popover.control)
                 .foregroundStyle(tint)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, HouraSpacing.space8)

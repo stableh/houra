@@ -24,7 +24,7 @@ struct PrimaryButton: View {
                         .tint(HouraColor.textPrimary)
                 } else {
                     Text(title)
-                        .font(HouraTypography.body.weight(.semibold))
+                        .font(HouraTypography.Popover.control)
                         .foregroundStyle(HouraColor.textPrimary)
                 }
                 Spacer(minLength: 0)

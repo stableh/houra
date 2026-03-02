@@ -6,7 +6,7 @@ struct GoalField: View {
     var body: some View {
         TextField("What are you focusing on?", text: $text)
             .textFieldStyle(.plain)
-            .font(HouraTypography.body)
+            .font(HouraTypography.Popover.row)
             .foregroundStyle(HouraColor.textPrimary)
             .padding(.vertical, HouraSpacing.space8)
             .padding(.horizontal, HouraSpacing.space8)
