@@ -204,9 +204,7 @@ struct MenuBarPopoverView: View {
     private var settingsSection: some View {
         VStack(alignment: .leading, spacing: HouraSpacing.space8) {
             Button {
-                withAnimation(.easeOut(duration: 0.16)) {
-                    isSettingsExpanded.toggle()
-                }
+                isSettingsExpanded.toggle()
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: isSettingsExpanded ? "chevron.down" : "chevron.right")
@@ -283,7 +281,6 @@ struct MenuBarPopoverView: View {
                         viewModel.showMiniPanel()
                     }
                 }
-                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
         .tint(HouraColor.accent)
@@ -351,7 +348,7 @@ struct MenuBarPopoverView: View {
                 Button {
                     savePresetEditing()
                 } label: {
-                    Image(systemName: "checkmark")
+                    Image(systemName: "externaldrive.fill")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundStyle(HouraColor.textPrimary)
                         .padding(.vertical, HouraSpacing.space4)
