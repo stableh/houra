@@ -91,7 +91,8 @@ final class TimerEngine: TimerEngineProtocol {
     }
 
     private func startTicking() {
-        timer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+        // UI displays whole seconds only, so 1s ticks are enough and much lighter.
+        timer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             self?.publishTick()
         }
 

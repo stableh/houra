@@ -25,6 +25,8 @@ private struct DotLottieOneShotView: NSViewRepresentable {
 private final class DotLottieHostView: NSView {
     private let playerView: DotLottiePlayerUIView
     private var didStartPlayback = false
+    private var lastResizeWidth = 0
+    private var lastResizeHeight = 0
 
     init(fileName: String) {
         let config = AnimationConfig(autoplay: false, loop: false)
@@ -80,6 +82,10 @@ private final class DotLottieHostView: NSView {
 
         let width = max(Int(bounds.width * scale), 1)
         let height = max(Int(bounds.height * scale), 1)
+        guard width != lastResizeWidth || height != lastResizeHeight else { return }
+
+        lastResizeWidth = width
+        lastResizeHeight = height
         animation.resize(width: width, height: height)
     }
 }

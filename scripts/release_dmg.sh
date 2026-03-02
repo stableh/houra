@@ -87,20 +87,21 @@ if [[ -z "$OUTPUT_DMG" ]]; then
 fi
 
 echo "==> Building app (${SCHEME}, ${CONFIGURATION})"
+ARCHIVE_PATH="${DERIVED_DATA}/${APP_NAME}.xcarchive"
+rm -rf "$ARCHIVE_PATH"
 xcodebuild \
   -project "$PROJECT" \
   -scheme "$SCHEME" \
   -configuration "$CONFIGURATION" \
-  -derivedDataPath "$DERIVED_DATA" \
-  build
+  -archivePath "$ARCHIVE_PATH" \
+  archive
 
-PRODUCTS_DIR="${DERIVED_DATA}/Build/Products/${CONFIGURATION}"
-APP_PATH="${PRODUCTS_DIR}/${APP_NAME}.app"
+APP_PATH="${ARCHIVE_PATH}/Products/Applications/${APP_NAME}.app"
 
 if [[ ! -d "$APP_PATH" ]]; then
-  CANDIDATE_APP="$(find "$PRODUCTS_DIR" -maxdepth 1 -type d -name '*.app' | head -n 1 || true)"
+  CANDIDATE_APP="$(find "${ARCHIVE_PATH}/Products/Applications" -maxdepth 1 -type d -name '*.app' | head -n 1 || true)"
   if [[ -z "$CANDIDATE_APP" ]]; then
-    echo "Could not find .app in ${PRODUCTS_DIR}" >&2
+    echo "Could not find .app in ${ARCHIVE_PATH}/Products/Applications" >&2
     exit 1
   fi
   APP_PATH="$CANDIDATE_APP"

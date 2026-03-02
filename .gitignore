@@ -11,3 +11,4 @@ default.profraw
 # Build artifacts
 DerivedData/
 build/
+dist/
