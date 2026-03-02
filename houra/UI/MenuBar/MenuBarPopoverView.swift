@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct MenuBarPopoverView: View {
@@ -14,9 +15,25 @@ struct MenuBarPopoverView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: HouraSpacing.space12) {
-            Text("Houra")
-                .font(HouraTypography.title)
-                .foregroundStyle(HouraColor.textPrimary)
+            HStack(spacing: HouraSpacing.space8) {
+                Text("Houra")
+                    .font(HouraTypography.title)
+                    .foregroundStyle(HouraColor.textPrimary)
+
+                Spacer(minLength: 0)
+
+                Button {
+                    NSApp.terminate(nil)
+                } label: {
+                    Image(systemName: "power")
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundStyle(HouraColor.textTertiary)
+                        .padding(HouraSpacing.space4)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Quit Houra")
+            }
 
             modeSelector
 
@@ -45,9 +62,15 @@ struct MenuBarPopoverView: View {
 
             settingsSection
         }
-        .padding(HouraSpacing.space12)
-        .frame(width: 360)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 14)
+        .frame(width: 360, alignment: .leading)
         .background(HouraColor.bgBase)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(HouraColor.strokeSoft, lineWidth: 1)
+        )
         .onAppear {
             customDurationInput = String(viewModel.selectedDurationMinutes)
             presetInputs = settingsStore.timerDurationPresets.map(String.init)
@@ -150,7 +173,7 @@ struct MenuBarPopoverView: View {
     }
 
     private var modeSelector: some View {
-        HStack(spacing: HouraSpacing.space8) {
+        HStack(spacing: 0) {
             ForEach(SessionMode.allCases) { mode in
                 Button {
                     guard viewModel.canStart else { return }
@@ -158,88 +181,142 @@ struct MenuBarPopoverView: View {
                 } label: {
                     Text(mode.title)
                         .font(HouraTypography.caption.weight(.semibold))
-                        .foregroundStyle(viewModel.sessionMode == mode ? HouraColor.bgBase : HouraColor.textSecondary)
+                        .foregroundStyle(viewModel.sessionMode == mode ? HouraColor.textPrimary : HouraColor.textTertiary)
                         .padding(.vertical, HouraSpacing.space8)
                         .frame(maxWidth: .infinity)
-                        .background(viewModel.sessionMode == mode ? HouraColor.accent : HouraColor.bgBase)
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8)
-                                .stroke(HouraColor.strokeSoft, lineWidth: 1)
-                        )
+                        .background(viewModel.sessionMode == mode ? HouraColor.accent : .clear)
+                        .clipShape(RoundedRectangle(cornerRadius: 10))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .opacity(viewModel.canStart ? 1 : 0.55)
             }
         }
+        .padding(3)
+        .background(HouraColor.bgBase)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(HouraColor.strokeSoft, lineWidth: 1)
+        )
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     private var settingsSection: some View {
-        DisclosureGroup(isExpanded: $isSettingsExpanded) {
-            VStack(alignment: .leading, spacing: HouraSpacing.space8) {
-                Toggle("Auto show mini panel", isOn: $settingsStore.autoShowMiniPanelOnStart)
-                Toggle("Start sound", isOn: $settingsStore.startSoundEnabled)
-                Toggle("End sound", isOn: $settingsStore.endSoundEnabled)
-
-                VStack(alignment: .leading, spacing: HouraSpacing.space4) {
-                    Text("Mini panel shape")
-                        .foregroundStyle(HouraColor.textSecondary)
-
-                    Picker("Mini panel shape", selection: $miniPanelShapeSelection) {
-                        ForEach(MiniPanelShape.allCases) { shape in
-                            Text(shape.title).tag(shape)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
-
-                VStack(alignment: .leading, spacing: HouraSpacing.space4) {
-                    Text("Timer display")
-                        .foregroundStyle(HouraColor.textSecondary)
-
-                    Picker("Timer display", selection: $timerDisplayStyleSelection) {
-                        ForEach(TimerDisplayStyle.allCases) { style in
-                            Text(style.title).tag(style)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
-
-                Toggle("Mini panel translucency", isOn: $settingsStore.miniPanelTranslucencyEnabled)
-
-                if settingsStore.miniPanelTranslucencyEnabled {
-                    VStack(alignment: .leading, spacing: HouraSpacing.space4) {
-                        HStack {
-                            Text("Opacity")
-                                .foregroundStyle(HouraColor.textSecondary)
-                            Spacer(minLength: 0)
-                            Text("\(Int((settingsStore.miniPanelElementsOpacity * 100).rounded()))%")
-                                .foregroundStyle(HouraColor.textTertiary)
-                        }
-
-                        Slider(value: $settingsStore.miniPanelElementsOpacity, in: 0.2...1.0)
-                    }
-                }
-
-                SecondaryButton(title: "Show Mini Panel") {
-                    viewModel.showMiniPanel()
-                }
-            }
-            .font(HouraTypography.caption)
-            .tint(HouraColor.accent)
-        } label: {
+        VStack(alignment: .leading, spacing: HouraSpacing.space8) {
             Button {
-                isSettingsExpanded.toggle()
+                withAnimation(.easeOut(duration: 0.16)) {
+                    isSettingsExpanded.toggle()
+                }
             } label: {
-                Text("Settings")
-                    .font(HouraTypography.caption)
-                    .foregroundStyle(HouraColor.textTertiary)
+                HStack(spacing: 6) {
+                    Image(systemName: isSettingsExpanded ? "chevron.down" : "chevron.right")
+                        .font(.system(size: 9, weight: .semibold))
+                    Text("Settings")
+                        .font(HouraTypography.body.weight(.semibold))
+                }
+                .foregroundStyle(HouraColor.textSecondary)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+
+            if isSettingsExpanded {
+                VStack(alignment: .leading, spacing: HouraSpacing.space8) {
+                    settingsToggleRow(
+                        title: "Auto show mini panel",
+                        isOn: $settingsStore.autoShowMiniPanelOnStart
+                    )
+                    settingsToggleRow(
+                        title: "Start sound",
+                        isOn: $settingsStore.startSoundEnabled
+                    )
+                    settingsToggleRow(
+                        title: "End sound",
+                        isOn: $settingsStore.endSoundEnabled
+                    )
+
+                    settingsOptionRow(title: "Mini panel shape") {
+                        Picker("Mini panel shape", selection: $miniPanelShapeSelection) {
+                            ForEach(MiniPanelShape.allCases) { shape in
+                                Text(shape.title).tag(shape)
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .controlSize(.small)
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+
+                    settingsOptionRow(title: "Timer display") {
+                        Picker("Timer display", selection: $timerDisplayStyleSelection) {
+                            ForEach(TimerDisplayStyle.allCases) { style in
+                                Text(style.title).tag(style)
+                            }
+                        }
+                        .labelsHidden()
+                        .pickerStyle(.segmented)
+                        .controlSize(.small)
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+
+                    settingsToggleRow(
+                        title: "Mini panel translucency",
+                        isOn: $settingsStore.miniPanelTranslucencyEnabled
+                    )
+
+                    if settingsStore.miniPanelTranslucencyEnabled {
+                        VStack(alignment: .leading, spacing: HouraSpacing.space4) {
+                            HStack {
+                                Text("Opacity")
+                                    .font(HouraTypography.caption)
+                                    .foregroundStyle(HouraColor.textSecondary)
+                                Spacer(minLength: 0)
+                                Text("\(Int((settingsStore.miniPanelElementsOpacity * 100).rounded()))%")
+                                    .font(HouraTypography.caption)
+                                    .foregroundStyle(HouraColor.textTertiary)
+                            }
+
+                            Slider(value: $settingsStore.miniPanelElementsOpacity, in: 0.2...1.0)
+                        }
+                    }
+
+                    SecondaryButton(title: "Show Mini Panel") {
+                        viewModel.showMiniPanel()
+                    }
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
         }
-        .disclosureGroupStyle(.automatic)
+        .tint(HouraColor.accent)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func settingsToggleRow(title: String, isOn: Binding<Bool>) -> some View {
+        HStack(spacing: HouraSpacing.space8) {
+            Text(title)
+                .font(HouraTypography.body)
+                .foregroundStyle(HouraColor.textSecondary)
+            Spacer(minLength: 0)
+            Toggle("", isOn: isOn)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(HouraColor.accent)
+                .controlSize(.small)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func settingsOptionRow<Content: View>(
+        title: String,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        HStack(alignment: .center, spacing: HouraSpacing.space8) {
+            Text(title)
+                .font(HouraTypography.body)
+                .foregroundStyle(HouraColor.textSecondary)
+            Spacer(minLength: 0)
+            content()
+        }
+        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder

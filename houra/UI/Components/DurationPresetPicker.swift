@@ -12,7 +12,7 @@ struct DurationPresetPicker: View {
                 } label: {
                     Text("\(minutes)")
                         .font(HouraTypography.caption.weight(.semibold))
-                        .foregroundStyle(selectedMinutes == minutes ? HouraColor.bgBase : HouraColor.textSecondary)
+                        .foregroundStyle(selectedMinutes == minutes ? HouraColor.textPrimary : HouraColor.textTertiary)
                         .padding(.vertical, HouraSpacing.space8)
                         .frame(maxWidth: .infinity)
                         .background(selectedMinutes == minutes ? HouraColor.accent : HouraColor.bgBase)

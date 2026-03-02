@@ -37,6 +37,12 @@ struct houraApp: App {
         } label: {
             Text(sessionViewModel.menuBarTimeText)
                 .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                .contextMenu {
+                    Button("Quit Houra") {
+                        NSApp.terminate(nil)
+                    }
+                    .keyboardShortcut("q")
+                }
         }
         .menuBarExtraStyle(.window)
 
