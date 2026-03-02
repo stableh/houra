@@ -12,7 +12,19 @@ enum HouraColor {
     static let accent = Color(hex: 0xC58C43)
     static let accentMuted = Color(hex: 0x8A6842)
     static let danger = Color(hex: 0xB45A4B)
+    static let accentGlow = Color(hex: 0xC58C43, alpha: 0.28)
+    static let dangerGlow = Color(hex: 0xB45A4B, alpha: 0.26)
 
     static let strokeSoft = Color(hex: 0x4A443E)
     static let divider = Color(hex: 0x3A3530)
+}
+
+extension View {
+    func houraGlow(
+        _ isActive: Bool,
+        color: Color = HouraColor.accentGlow,
+        radius: CGFloat = 7
+    ) -> some View {
+        shadow(color: isActive ? color : .clear, radius: radius, x: 0, y: 0)
+    }
 }

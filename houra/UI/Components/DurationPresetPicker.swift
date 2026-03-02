@@ -16,6 +16,7 @@ struct DurationPresetPicker: View {
                         .padding(.vertical, HouraSpacing.space8)
                         .frame(maxWidth: .infinity)
                         .background(selectedMinutes == minutes ? HouraColor.accent : HouraColor.bgBase)
+                        .houraGlow(selectedMinutes == minutes)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)

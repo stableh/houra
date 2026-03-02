@@ -35,6 +35,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 190)
                 .controlSize(.small)
+                .houraGlow(true, radius: 5)
             }
 
             settingsOptionRow(title: "Timer display") {
@@ -47,6 +48,7 @@ struct SettingsView: View {
                 .pickerStyle(.segmented)
                 .frame(width: 190)
                 .controlSize(.small)
+                .houraGlow(true, radius: 5)
             }
 
             settingsToggleRow(
@@ -129,6 +131,7 @@ struct SettingsView: View {
                 .toggleStyle(.switch)
                 .tint(HouraColor.accent)
                 .controlSize(.small)
+                .houraGlow(isOn.wrappedValue, radius: 5)
         }
     }
 

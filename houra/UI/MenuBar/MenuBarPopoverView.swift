@@ -167,6 +167,7 @@ struct MenuBarPopoverView: View {
                 commitCustomDurationIfNeeded()
                 viewModel.startSession()
             }
+            .houraGlow(viewModel.canStart)
             .disabled(!viewModel.canStart)
             .opacity(viewModel.canStart ? 1 : 0.55)
         }
@@ -185,6 +186,7 @@ struct MenuBarPopoverView: View {
                         .padding(.vertical, HouraSpacing.space8)
                         .frame(maxWidth: .infinity)
                         .background(viewModel.sessionMode == mode ? HouraColor.accent : .clear)
+                        .houraGlow(viewModel.sessionMode == mode)
                         .clipShape(RoundedRectangle(cornerRadius: 10))
                         .contentShape(Rectangle())
                 }
@@ -242,6 +244,7 @@ struct MenuBarPopoverView: View {
                         .pickerStyle(.segmented)
                         .controlSize(.small)
                         .fixedSize(horizontal: true, vertical: false)
+                        .houraGlow(true, radius: 5)
                     }
 
                     settingsOptionRow(title: "Timer display") {
@@ -254,6 +257,7 @@ struct MenuBarPopoverView: View {
                         .pickerStyle(.segmented)
                         .controlSize(.small)
                         .fixedSize(horizontal: true, vertical: false)
+                        .houraGlow(true, radius: 5)
                     }
 
                     settingsToggleRow(
@@ -298,6 +302,7 @@ struct MenuBarPopoverView: View {
                 .toggleStyle(.switch)
                 .tint(HouraColor.accent)
                 .controlSize(.small)
+                .houraGlow(isOn.wrappedValue, radius: 5)
         }
         .frame(maxWidth: .infinity)
     }
@@ -354,6 +359,7 @@ struct MenuBarPopoverView: View {
                         .padding(.vertical, HouraSpacing.space4)
                         .padding(.horizontal, HouraSpacing.space8)
                         .background(HouraColor.accentMuted)
+                        .houraGlow(canSavePresets, radius: 5)
                         .clipShape(RoundedRectangle(cornerRadius: 6))
                         .contentShape(Rectangle())
                 }
